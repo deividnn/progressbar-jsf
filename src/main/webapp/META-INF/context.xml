@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Context allowCasualMultipartParsing="true" 
-         path="/progressbar-jsf" 
+<!-- Configuração de contexto do Apache Tomcat 11 para a aplicação /progressbar-jsf -->
+<Context path="/progressbar-jsf"
          reloadable="false">
+    <!-- Recarrega o contexto caso o descritor web.xml seja alterado -->
     <WatchedResource>WEB-INF/web.xml</WatchedResource>
-    <Manager pathname="">
-    </Manager>
+
+    <!-- Desabilita a persistência de sessões em disco entre reinicializações do Tomcat -->
+    <Manager pathname=""/>
+
+    <!-- Registra o BeanManager do Weld via JNDI para integração do CDI 4.1 com Jakarta Faces no Tomcat 11 -->
+    <Resource name="BeanManager"
+              auth="Container"
+              type="jakarta.enterprise.inject.spi.BeanManager"
+              factory="org.jboss.weld.resources.ManagerObjectFactory"/>
 </Context>

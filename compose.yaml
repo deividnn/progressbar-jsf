@@ -1,0 +1,23 @@
+# Stack Docker Compose compatível com Kiri (https://runkiri.com/) incluindo Windows/WSL 2
+services:
+  # Serviço web Jakarta Faces + PrimeFaces rodando em Apache Tomcat 11 + JRE 25
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: progressbar-jsf-app:latest
+    container_name: progressbar-jsf
+    # Usa rede bridge padrão para evitar erro de bind DNS em redes bridge customizadas no Kiri/WSL 2
+    network_mode: bridge
+    # Bind explícito em IPv4 (127.0.0.1) para evitar travamento no proxy IPv6 [::1] no Windows
+    # A porta do host pode ser alterada com APP_PORT=8081 caso outra app JSF esteja usando a 8080
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    # Healthcheck HTTP sem dependências externas (curl/wget) verificando HTTP 200 em /progressbar-jsf/
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /progressbar-jsf/ HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped

@@ -1,88 +1,190 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<!-- Manifesto Maven da aplicação web progressbar-jsf modernizada para Java 25 e Jakarta EE 11 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    
-    <groupId>exemplo</groupId>
+
+    <!-- Identificação do artefato no padrão de pacote com.deividnn -->
+    <groupId>com.deividnn</groupId>
     <artifactId>progressbar-jsf</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>war</packaging>
-    
-    <name>progressbar-jsf</name>
 
+    <name>progressbar-jsf</name>
+    <description>Aplicação Jakarta Faces e PrimeFaces demonstrando barra de progresso AJAX com acompanhamento em tempo real.</description>
+
+    <!-- Propriedades centralizadas de compilação, codificação e versões das bibliotecas -->
     <properties>
-        <endorsed.dir>${project.build.directory}/endorsed</endorsed.dir>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- Alvo de compilação configurado para Java 25 LTS -->
+        <maven.compiler.release>25</maven.compiler.release>
+
+        <!-- Versões das dependências de produção -->
+        <jakarta.web-api.version>11.0.0</jakarta.web-api.version>
+        <mojarra.version>4.1.21</mojarra.version>
+        <primefaces.version>16.0.3</primefaces.version>
+        <weld.version>6.0.4.Final</weld.version>
+
+        <!-- Versões das dependências de teste unitário e integrado -->
+        <junit.version>5.13.1</junit.version>
+        <mockito.version>5.25.0</mockito.version>
+        <tomcat.version>11.0.29</tomcat.version>
+        <htmlunit.version>5.6.0</htmlunit.version>
+
+        <!-- Versões dos plugins Maven -->
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
     </properties>
-    
+
+    <!-- Gerenciamento de versões do ecossistema JUnit Jupiter via BOM -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
+        <!-- API do Jakarta EE 11 Web Profile fornecida pelo servidor em tempo de execução -->
+        <dependency>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-web-api</artifactId>
+            <version>${jakarta.web-api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Implementação de referência do Jakarta Faces 4.1 (Eclipse Mojarra) -->
         <dependency>
             <groupId>org.glassfish</groupId>
-            <artifactId>javax.faces</artifactId>
-            <version>2.2.13</version>
+            <artifactId>jakarta.faces</artifactId>
+            <version>${mojarra.version}</version>
         </dependency>
+
+        <!-- Biblioteca de componentes PrimeFaces 16 (nativamente Jakarta EE) -->
         <dependency>
             <groupId>org.primefaces</groupId>
             <artifactId>primefaces</artifactId>
-            <version>6.0</version>
+            <version>${primefaces.version}</version>
+        </dependency>
+
+        <!-- Provedor CDI 4.1 (Weld) necessário para executar Jakarta Faces 4.1+ em servidores Servlet puros como Tomcat 11 -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>${weld.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- JUnit Jupiter para testes unitários e integrados -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Mockito para simulação de dependências (como FacesContext) nos testes unitários -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>javax</groupId>
-            <artifactId>javaee-web-api</artifactId>
-            <version>7.0</version>
-            <scope>provided</scope>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Apache Tomcat 11 embarcado para execução do WAR real nos testes integrados (*IT) -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <version>${tomcat.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-websocket</artifactId>
+            <version>${tomcat.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- HtmlUnit para validar o fluxo ponta a ponta (HTTP, JS e AJAX) nos testes integrados -->
+        <dependency>
+            <groupId>org.htmlunit</groupId>
+            <artifactId>htmlunit</artifactId>
+            <version>${htmlunit.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
+        <!-- Nome final do arquivo WAR gerado (define também o context path /progressbar-jsf) -->
         <finalName>progressbar-jsf</finalName>
         <plugins>
+            <!-- Plugin de compilação configurado para o release 25 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.1</version>
-                <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
-                    <compilerArguments>
-                        <endorseddirs>${endorsed.dir}</endorseddirs>
-                    </compilerArguments>
-                </configuration>
+                <version>${maven-compiler-plugin.version}</version>
             </plugin>
+
+            <!-- Plugin de empacotamento do arquivo WAR -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
-                <version>2.3</version>
+                <version>${maven-war-plugin.version}</version>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
+
+            <!-- Plugin Surefire para execução dos testes unitários (*Test) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>2.6</version>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+            </plugin>
+
+            <!-- Plugin Failsafe para execução dos testes integrados (*IT) após o empacotamento do WAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${maven-failsafe-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- Informa aos testes integrados o caminho do WAR recém-empacotado -->
+                        <war.path>${project.build.directory}/${project.build.finalName}.war</war.path>
+                        <!-- Reduz o atraso de simulação durante testes integrados para execução rápida -->
+                        <progressbar.delay.ms>5</progressbar.delay.ms>
+                    </systemPropertyVariables>
+                </configuration>
                 <executions>
                     <execution>
-                        <phase>validate</phase>
                         <goals>
-                            <goal>copy</goal>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
                         </goals>
-                        <configuration>
-                            <outputDirectory>${endorsed.dir}</outputDirectory>
-                            <silent>true</silent>
-                            <artifactItems>
-                                <artifactItem>
-                                    <groupId>javax</groupId>
-                                    <artifactId>javaee-endorsed-api</artifactId>
-                                    <version>7.0</version>
-                                    <type>jar</type>
-                                </artifactItem>
-                            </artifactItems>
-                        </configuration>
                     </execution>
                 </executions>
             </plugin>
         </plugins>
     </build>
-   
+
 </project>

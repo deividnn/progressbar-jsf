@@ -1,0 +1,13 @@
+# Exclui artefatos de build, histórico Git, arquivos de IDE, scripts locais e documentação do contexto Docker
+target/
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.iml
+*.log
+scripts/
+README.md
+compose.yaml
+Dockerfile

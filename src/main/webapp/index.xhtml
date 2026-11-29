@@ -1,78 +1,84 @@
-<?xml version='1.0' encoding='UTF-8' ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!-- Página principal Facelets (Jakarta Faces 4.1 + PrimeFaces 16) demonstrando barra de progresso AJAX -->
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:p="http://primefaces.org/ui"
-      xmlns:f="http://xmlns.jcp.org/jsf/core">
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
     <h:head>
-        <title>Exemplo Progressbar do Primefaces</title>
+        <meta charset="UTF-8"/>
+        <title>Exemplo ProgressBar do PrimeFaces</title>
     </h:head>
     <h:body>
-        <!--formulario principal -->
+        <!-- Formulário principal com entrada de quantidade, botões de ação e tabela de notas -->
         <h:form id="form">
-            <!-- mensagens do exemplo-->
-            <p:messages closable="true"/>
-            <!-- quantidade de notas informado pelo usuario,minimo de 1 e maximo
-            de 1000-->
-            <p:outputLabel value="Quantidade de Notas" 
+            <!-- Exibe mensagens de sucesso, aviso ou erro enviadas pelo ExemploBean -->
+            <p:messages id="messages" closable="true"/>
+
+            <!-- Rótulo e campo numérico da quantidade de notas (exibidos quando não há notas processadas) -->
+            <p:outputLabel value="Quantidade de Notas"
                            for="qtd"
                            rendered="#{exemploBean.notas.size() eq 0}"/>
-            <p:inputText value="#{exemploBean.quantidadeNotas}" 
-                         required="true"                             
-                         rendered="#{exemploBean.notas.size() eq 0}"
-                         id="qtd">
-                <f:validateLongRange minimum="1" 
-                                     maximum="1000"/>
+            <p:inputText id="qtd"
+                         value="#{exemploBean.quantidadeNotas}"
+                         required="true"
+                         rendered="#{exemploBean.notas.size() eq 0}">
+                <!-- Valida o intervalo permitido entre 1 e 1000 notas -->
+                <f:validateLongRange minimum="1" maximum="1000"/>
             </p:inputText>
-            <!-- botao de processar notas-->
-            <p:commandButton value="Processar Notas"
-                             onclick="PF('pb').start();PF('poll').start();" 
-                             onstart="PF('dlg').show()"
+
+            <!-- Botão para iniciar o processamento normal das notas com barra de progresso -->
+            <p:commandButton id="btnProcessar"
+                             value="Processar Notas"
+                             onclick="PF('pb').start();PF('poll').start();"
+                             onstart="PF('dlg').show();"
                              oncomplete="PF('dlg').hide();PF('pb').cancel();PF('poll').stop();"
                              update=":form :prg"
                              rendered="#{exemploBean.notas.size() eq 0}"
-                             actionListener="#{exemploBean.processarNotas(1)}"
-                             />
-             <!-- botao de processar notas(com erro)-->
-             <p:commandButton value="Processar Notas (com erro)"
-                             onclick="PF('pb').start();PF('poll').start();" 
-                             onstart="PF('dlg').show()"
+                             actionListener="#{exemploBean.processarNotas(1)}"/>
+
+            <!-- Botão para simular o processamento com erro controlado na metade da operação -->
+            <p:commandButton id="btnProcessarErro"
+                             value="Processar Notas (com erro)"
+                             onclick="PF('pb').start();PF('poll').start();"
+                             onstart="PF('dlg').show();"
                              oncomplete="PF('dlg').hide();PF('pb').cancel();PF('poll').stop();"
                              update=":form :prg"
                              rendered="#{exemploBean.notas.size() eq 0}"
-                             actionListener="#{exemploBean.processarNotas(3)}"
-                             />
-            <!--botao de cancelar notas-->
-            <p:commandButton value="Cancelar Notas"
-                             onclick="PF('pb').start();PF('poll').start();" 
-                             onstart="PF('dlg').show()"
+                             actionListener="#{exemploBean.processarNotas(3)}"/>
+
+            <!-- Botão exibido após o processamento para cancelar e limpar as notas geradas -->
+            <p:commandButton id="btnCancelar"
+                             value="Cancelar Notas"
+                             onclick="PF('pb').start();PF('poll').start();"
+                             onstart="PF('dlg').show();"
                              oncomplete="PF('dlg').hide();PF('pb').cancel();PF('poll').stop();"
                              update=":form :prg"
                              rendered="#{exemploBean.notas.size() gt 0}"
-                             actionListener="#{exemploBean.processarNotas(2)}"
-                             />
-            <!-- lista de notas processadas-->
-            <p:dataTable value="#{exemploBean.notas}"
+                             actionListener="#{exemploBean.processarNotas(2)}"/>
+
+            <!-- Tabela paginada e rolável exibindo as notas processadas -->
+            <p:dataTable id="lista"
+                         value="#{exemploBean.notas}"
                          var="n"
-                         id="lista"
                          scrollable="true"
                          scrollHeight="400"
                          paginator="true"
                          rows="30"
                          rendered="#{exemploBean.notas.size() gt 0}">
-                <f:facet name="header">#{exemploBean.quantidadeNotas} Notas Processadas</f:facet>
-                <p:column headerText="Numero">
+                <f:facet name="header">#{exemploBean.notas.size()} Notas Processadas</f:facet>
+                <p:column headerText="Número">
                     #{n}
                 </p:column>
             </p:dataTable>
         </h:form>
-        <!--janela cotendo  o progressbar e a mensagem de notas processadas-->
-        <p:dialog widgetVar="dlg" 
+
+        <!-- Diálogo modal exibido durante o processamento contendo o status textual e a barra de progresso -->
+        <p:dialog widgetVar="dlg"
                   appendTo="@(body)"
                   modal="true"
                   width="400"
-                  height="100"
+                  height="110"
                   header="Progresso"
                   draggable="false"
                   closable="false"
@@ -80,25 +86,24 @@
                   resizable="false"
                   minimizable="false">
             <h:form id="prg">
-                <!-- atualizador do componente mensagem-->
-                <p:poll interval="1" 
+                <!-- Poll AJAX que atualiza a mensagem de progresso a cada 1 segundo -->
+                <p:poll interval="1"
                         widgetVar="poll"
                         autoStart="false"
                         async="true"
-                        update=":prg:msg" 
+                        update=":prg:msg"
                         immediate="true"/>
-                <h:outputText value="#{exemploBean.mensagem}" id="msg"/>  
+                <!-- Texto dinâmico indicando qual nota está sendo processada ou cancelada -->
+                <h:outputText id="msg" value="#{exemploBean.mensagem}"/>
                 <br/>
-                  <!-- progressbar-->
+                <!-- Barra de progresso AJAX conectada ao percentual calculado no ExemploBean -->
                 <p:progressBar widgetVar="pb"
                                ajax="true"
-                               value="#{exemploBean.progresso}" 
+                               value="#{exemploBean.progresso}"
                                labelTemplate="{value}%"
-                               styleClass="animated" 
-                               global="false">
-                </p:progressBar>
+                               styleClass="animated"
+                               global="false"/>
             </h:form>
         </p:dialog>
     </h:body>
 </html>
-
